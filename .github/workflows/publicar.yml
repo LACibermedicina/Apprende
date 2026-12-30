@@ -1,0 +1,44 @@
+name: Testar e publicar
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: apprende-${{ github.ref }}
+jobs:
+  testar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Conferir JavaScript e script de instalação
+        run: |
+          for f in public/*.js; do node --check "$f"; done
+          bash -n deploy/instalar.sh
+      - name: Subir o container e testar
+        run: |
+          docker compose up -d --build
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8090/saude && break; sleep 1; done
+          curl -fsS http://127.0.0.1:8090/ | grep -q '<title>Apprende</title>'
+          curl -fsS -o /dev/null http://127.0.0.1:8090/vendor/three-r128.min.js
+  publicar:
+    # desligado até existir a variável PUBLICAR_NA_VPS=sim no repositório
+    needs: testar
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.PUBLICAR_NA_VPS == 'sim'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Atualizar a VPS
+        env:
+          HOST: ${{ secrets.VPS_HOST }}
+          PORTA: ${{ secrets.VPS_PORTA }}
+          USUARIO: ${{ secrets.VPS_USUARIO }}
+          CHAVE: ${{ secrets.VPS_CHAVE }}
+          CONHECIDOS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$CHAVE" > ~/.ssh/apprende && chmod 600 ~/.ssh/apprende
+          printf '%s\n' "$CONHECIDOS" > ~/.ssh/known_hosts
+          ssh -i ~/.ssh/apprende -p "${PORTA:-22}" -o StrictHostKeyChecking=yes "$USUARIO@$HOST" \
+            'cd /opt/apprende && git pull --ff-only && docker compose up -d --build && docker image prune -f'

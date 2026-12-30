@@ -1,0 +1,16 @@
+name: apprende
+services:
+  app:
+    build: .
+    image: apprende:local
+    restart: unless-stopped
+    ports:
+      # só a própria VPS enxerga esta porta; quem atende a internet é o proxy
+      - "${APP_BIND:-127.0.0.1}:${APP_PORT:-8090}:80"
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

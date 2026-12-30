@@ -1,0 +1,5 @@
+# Se a VPS usa Caddy, acrescente este bloco ao /etc/caddy/Caddyfile.
+# O Caddy emite o certificado sozinho.
+apprende.m3d.pro {
+    reverse_proxy 127.0.0.1:8090
+}
