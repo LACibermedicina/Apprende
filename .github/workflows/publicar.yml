@@ -16,7 +16,7 @@ jobs:
       - name: Conferir JavaScript e script de instalação
         run: |
           for f in public/*.js; do node --check "$f"; done
-          bash -n deploy/instalar.sh
+          bash -n deploy/instalar.sh && bash -n deploy/proxy.sh
       - name: Subir o container e testar
         run: |
           docker compose up -d --build

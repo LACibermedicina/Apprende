@@ -23,6 +23,15 @@ O script sobe o app em `127.0.0.1:8090`, cria o proxy de `apprende.m3d.pro` no n
 
 Sem `--email`, a instalação fica só em HTTP. Com `--email`, você aceita os termos do Let's Encrypt.
 
+### O app já está instalado e falta só o subdomínio
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/LACibermedicina/Apprende/main/deploy/proxy.sh -o /tmp/proxy.sh
+sudo bash /tmp/proxy.sh
+```
+
+Ele acha a porta do Apprende e configura o nginx ou o Caddy da VPS. Se a VPS nunca emitiu um certificado, acrescente `--email seu-email@dominio`.
+
 ### Outros proxies
 
 - **Caddy:** use `deploy/Caddyfile.exemplo` e rode o script com `--sem-proxy`.
