@@ -32,7 +32,7 @@ else
   for p in 8090 $(ss -ltnH | awk '{print $4}' | sed 's/.*://' | sort -un | grep -vxE '22|25|53|80|443|3306|5432|6379|27017'); do
     if eh_app "$p"; then PORTA=$p; break; fi
   done
-  [ -n "$PORTA" ] || erro "o Apprende não está respondendo em nenhuma porta desta VPS. Suba o app (docker compose up -d --build na pasta dele) e rode de novo."
+  [ -n "$PORTA" ] || erro "o Apprende não está respondendo em nenhuma porta desta VPS. Instale o app primeiro: veja o README, seção Instalar na VPS."
 fi
 echo "    encontrado em 127.0.0.1:$PORTA"
 
@@ -129,9 +129,13 @@ echo "    nginx encaminhando $DOMINIO para a porta $PORTA"
 
 echo "3/3 HTTPS"
 if [ "$HTTPS" = 0 ]; then echo "Pronto em HTTP: http://$DOMINIO"; exit 0; fi
-if ! command -v certbot >/dev/null; then
-  echo "Falta o certbot. O proxy já funciona em HTTP. Instale com:" >&2
-  erro "apt install certbot python3-certbot-nginx   e rode este script de novo."
+if ! certbot plugins 2>/dev/null | grep -q nginx; then
+  if command -v apt-get >/dev/null; then
+    echo "    instalando o certbot"
+    { apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq certbot python3-certbot-nginx; } >/dev/null || erro "não consegui instalar o certbot. O proxy já funciona em HTTP."
+  else
+    erro "falta o certbot com o plugin do nginx. O proxy já funciona em HTTP; instale e rode de novo."
+  fi
 fi
 CONTA=()
 if [ -n "$EMAIL" ]; then

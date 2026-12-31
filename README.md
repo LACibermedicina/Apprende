@@ -8,10 +8,7 @@ Mentorias, lives e trilhas de tecnologia em um mundo de blocos. Endereço previs
 
 ## Instalar na VPS
 
-Precisa de Docker com Compose, git, curl e nginx.
-
-1. No DNS de `m3d.pro`, crie um registro **A** chamado `apprende` com o IP da VPS.
-2. Na VPS:
+Precisa de nginx (ou Caddy) e git. Com Docker Compose, o app roda em container; sem ele, o próprio nginx entrega os arquivos. O registro **A** de `apprende` já deve apontar para a VPS.
 
 ```bash
 sudo git clone https://github.com/LACibermedicina/Apprende.git /opt/apprende
@@ -19,7 +16,7 @@ cd /opt/apprende
 sudo ./deploy/instalar.sh --email seu-email@dominio
 ```
 
-O script sobe o app em `127.0.0.1:8090`, cria o proxy de `apprende.m3d.pro` no nginx e emite o certificado com o certbot. Ele não mexe nos outros sites: se o domínio já estiver configurado ou o nginx recusar o arquivo, ele para e avisa.
+O script sobe o app em `127.0.0.1:8090` (ou na próxima porta livre), cria o proxy de `apprende.m3d.pro` no nginx e emite o certificado com o certbot. Ele não mexe nos outros sites: se o domínio já estiver configurado ou o nginx recusar o arquivo, ele para e avisa.
 
 Sem `--email`, a instalação fica só em HTTP. Com `--email`, você aceita os termos do Let's Encrypt.
 
@@ -41,7 +38,7 @@ Ele acha a porta do Apprende e configura o nginx ou o Caddy da VPS. Se a VPS nun
 ## Atualizar
 
 ```bash
-cd /opt/apprende && sudo git pull --ff-only && sudo docker compose up -d --build
+cd /opt/apprende && sudo git pull --ff-only && sudo ./deploy/instalar.sh --email seu-email@dominio
 ```
 
 Para atualizar sozinho a cada push na `main`, em *Settings > Secrets and variables > Actions*:
