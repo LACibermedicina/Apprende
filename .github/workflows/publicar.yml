@@ -17,11 +17,15 @@ jobs:
         run: |
           for f in public/*.js; do node --check "$f"; done
           bash -n deploy/instalar.sh && bash -n deploy/proxy.sh
+      - name: Testar contas, senhas e permissões
+        run: python3 -W ignore servidor/teste.py
       - name: Subir o container e testar
         run: |
           docker compose up -d --build
           for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8090/saude && break; sleep 1; done
           curl -fsS http://127.0.0.1:8090/ | grep -q '<title>Apprende</title>'
+          docker compose exec -T app python servidor/app.py tem-admin && exit 1 || true
+          curl -fsS http://127.0.0.1:8090/api/estado | grep -q cadastro
           curl -fsS -o /dev/null http://127.0.0.1:8090/vendor/three-r128.min.js
   publicar:
     # desligado até existir a variável PUBLICAR_NA_VPS=sim no repositório
@@ -41,4 +45,4 @@ jobs:
           printf '%s\n' "$CHAVE" > ~/.ssh/apprende && chmod 600 ~/.ssh/apprende
           printf '%s\n' "$CONHECIDOS" > ~/.ssh/known_hosts
           ssh -i ~/.ssh/apprende -p "${PORTA:-22}" -o StrictHostKeyChecking=yes "$USUARIO@$HOST" \
-            'cd /opt/apprende && git pull --ff-only && docker compose up -d --build && docker image prune -f'
+            'cd /opt/apprende && sudo -n git pull --ff-only && sudo -n ./deploy/instalar.sh'

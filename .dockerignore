@@ -2,3 +2,5 @@
 .github
 .env
 *.md
+dados
+**/__pycache__

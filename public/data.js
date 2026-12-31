@@ -52,9 +52,9 @@ const DAY=864e5,at=(d,h,m=0)=>{const x=new Date();x.setDate(x.getDate()+d);x.set
 const PLANS={livre:{n:'Explorador',d:'Para conhecer a plataforma.',inc:['Trilha de Front-end completa','Primeira missão das outras trilhas','Lives gratuitas']},
 aprendiz:{n:'Aprendiz',d:'Para estudar no seu ritmo.',inc:['As 4 trilhas completas','Todos os webinars incluídos','Circuito completo de badges']},
 mentorado:{n:'Mentorado',d:'Para avançar com acompanhamento.',inc:['Tudo do Aprendiz','1 mentoria individual por mês','Escolha de qualquer mentor']},
-equipe:{n:'Equipe',d:'Para turmas e empresas.',inc:['Tudo do Mentorado para o titular','5 credenciais para a equipe','Trilhas e webinars para todos']}};
+equipe:{n:'Equipe',d:'Para turmas e empresas.',inc:['Tudo do Mentorado para o titular','5 contas para a equipe','Trilhas e webinars para todos']}};
 const RANK=['livre','aprendiz','mentorado','equipe'],SEATS=5;
-const PERMS={aluno:[['trilhas','Trilhas e mundo'],['vivo','Lives e webinars'],['mentores','Agendar mentorias'],['badges','Circuito de badges']],professor:[['aulas','Agendar e apresentar aulas'],['etapas','Criar missões'],['ganhos','Ver ganhos e sacar']],admin:[['pessoas','Pessoas e credenciais'],['planosadm','Preços dos pacotes'],['vendas','Vendas e reembolsos']]};
+const PERMS={aluno:[['trilhas','Trilhas e mundo'],['vivo','Lives e webinars'],['mentores','Agendar mentorias'],['badges','Circuito de badges']],professor:[['aulas','Agendar e apresentar aulas'],['etapas','Criar missões'],['ganhos','Ver ganhos e sacar']],admin:[['pessoas','Pessoas e contas'],['planosadm','Preços dos pacotes'],['vendas','Vendas e reembolsos']]};
 const ROLE={Aluno:'aluno',Professor:'professor',Administrador:'admin'},PRE={Aluno:'ALU',Professor:'PRO',Administrador:'ADM'};
 const PF=['xp','streak','best','live','web','chat','met','done','own','reg','got','ms','shirt'];
 const blank=()=>({xp:0,streak:0,best:0,live:0,web:0,chat:0,met:0,done:{fe:0,da:0,se:0,cl:0},own:['fe'],reg:[],got:[],ms:{},shirt:'#e8452c'});

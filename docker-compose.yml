@@ -6,7 +6,10 @@ services:
     restart: unless-stopped
     ports:
       # só a própria VPS enxerga esta porta; quem atende a internet é o proxy
-      - "${APP_BIND:-127.0.0.1}:${APP_PORT:-8090}:80"
+      - "${APP_BIND:-127.0.0.1}:${APP_PORT:-8090}:8000"
+    volumes:
+      # contas e dados ficam aqui e sobrevivem a atualizações
+      - dados:/dados
     security_opt:
       - no-new-privileges:true
     logging:
@@ -14,3 +17,5 @@ services:
       options:
         max-size: "10m"
         max-file: "3"
+volumes:
+  dados:

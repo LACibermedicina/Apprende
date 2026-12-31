@@ -4,11 +4,11 @@
 
 Mentorias, lives e trilhas de tecnologia em um mundo de blocos. Endereço previsto: `apprende.m3d.pro`.
 
-> **Estado atual: protótipo.** Login, permissões, pagamentos, assinaturas e aulas ao vivo são simulados no navegador de cada pessoa. Não há servidor de dados, e os códigos de acesso de teste aparecem no código. Não use dados reais.
+> **Estado atual.** Contas, senhas, papéis, permissões, progresso e pedidos são reais e ficam no servidor. Ainda não há cobrança automática (o administrador confirma cada pagamento) nem vídeo ao vivo (a sala é um exemplo).
 
 ## Instalar na VPS
 
-Precisa de nginx (ou Caddy) e git. Com Docker Compose, o app roda em container; sem ele, o próprio nginx entrega os arquivos. O registro **A** de `apprende` já deve apontar para a VPS.
+Precisa de nginx (ou Caddy) e git. Com Docker Compose, o app roda em container; sem ele, vira um serviço do sistema com o Python 3 da VPS. O registro **A** de `apprende` já deve apontar para a VPS.
 
 ```bash
 sudo git clone https://github.com/LACibermedicina/Apprende.git /opt/apprende
@@ -46,17 +46,38 @@ Para atualizar sozinho a cada push na `main`, em *Settings > Secrets and variabl
 | Tipo | Nome | Valor |
 |---|---|---|
 | Secret | `VPS_HOST` | IP ou nome da VPS |
-| Secret | `VPS_USUARIO` | usuário com acesso ao Docker e dono de `/opt/apprende` |
+| Secret | `VPS_USUARIO` | usuário que pode usar `sudo` sem senha para `git` e `instalar.sh` |
 | Secret | `VPS_CHAVE` | chave SSH privada criada só para isto |
 | Secret | `VPS_KNOWN_HOSTS` | saída de `ssh-keyscan IP_DA_VPS`, conferida |
 | Secret | `VPS_PORTA` | opcional, se não for 22 |
 | Variable | `PUBLICAR_NA_VPS` | `sim` |
 
+## Contas e senhas
+
+- A primeira conta de administrador é criada no fim da instalação, com o login e a senha que você digitar no terminal.
+- O administrador cria as outras contas em **Pessoas**. Cada pessoa recebe uma senha temporária e cria a própria no primeiro acesso.
+- O cadastro aberto de alunos vem desligado. Ligue em **Acessos**.
+- As senhas são guardadas só como resumo scrypt. Cinco erros seguidos bloqueiam o login por 15 minutos.
+- O login só funciona por HTTPS.
+
+Esqueceu a senha de administrador? No terminal da VPS:
+
+```bash
+cd /opt/apprende
+# com Docker
+sudo docker compose exec app python servidor/app.py redefinir-senha SEU_LOGIN
+# sem Docker
+sudo runuser -u apprende -- env APPRENDE_DADOS=/var/lib/apprende python3 servidor/app.py redefinir-senha SEU_LOGIN
+```
+
+**Cópia de segurança:** os dados ficam no volume `apprende_dados` (Docker) ou em `/var/lib/apprende`. Inclua esse lugar no backup da VPS.
+
 ## Pastas
 
 - `public/`: o app. `data.js` tem trilhas, pacotes e dados de exemplo; `maps.js`, os cenários e missões; `world.js`, as cenas 3D; `app.js`, telas e regras.
 - `public/marca/`: logo, símbolo e ícones.
-- `deploy/`: nginx do container, proxy e instalação.
+- `servidor/`: contas, sessões, permissões e pedidos (`app.py`) e seus testes (`teste.py`).
+- `deploy/`: instalação, serviço e proxy.
 
 Para ver no computador: `docker compose up --build` e abra `http://localhost:8090`.
 

@@ -1,0 +1,21 @@
+[Unit]
+Description=Apprende
+After=network.target
+
+[Service]
+User=apprende
+WorkingDirectory=__PASTA__
+Environment=APPRENDE_DADOS=/var/lib/apprende APPRENDE_BIND=__BIND__ APPRENDE_PORTA=__PORTA__ PYTHONDONTWRITEBYTECODE=1
+ExecStart=__PYTHON__ __PASTA__/servidor/app.py servir
+StateDirectory=apprende
+StateDirectoryMode=0700
+Restart=always
+RestartSec=3
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+MemoryMax=400M
+
+[Install]
+WantedBy=multi-user.target
